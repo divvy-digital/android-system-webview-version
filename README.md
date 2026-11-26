@@ -2,6 +2,8 @@
 
 This repository provides a configuration json, used by the [Generate Android Launcher](https://github.com/divvy-digital/android-watchdog) version >= 0.0.42, to indicate what version of the WebView should be installed and where from to pull an installer APK.
 
+How each hosted or tested build behaves on our players, and how to add a build: [CHANGELOG.md](CHANGELOG.md).
+
 ## Downgrading
 
 For testing, such as to test the WebView upgrade process on a device that has already beein upgrade, or possibly some unknown reason, it may be useful to be able to downgrade the WebView.
