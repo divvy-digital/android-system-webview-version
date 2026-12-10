@@ -1,7 +1,7 @@
 # WebView changelog
 
 How each Android System WebView build behaves on our players. Add a row when a build is added or tested, and
-update its behaviour as test results come in. Results are dated; counts are devices, not reports.
+update its behavior as test results come in. Results are dated; counts are devices, not reports.
 
 ## Before a build goes to `alpha` or `stable`
 
@@ -20,10 +20,30 @@ The player app (`com.androidjs.androidplayer`) is 32-bit. Builds that APKMirror 
 X4. Trichrome builds (a WebView APK that "requires a library: Trichrome Library") need a second APK installed first;
 the launcher installs only one APK, so they cannot be deployed through a channel.
 
+## Choosing a build
+
+- The build's minimum Android version must be 11 or lower for the X4 and 9 or lower for the X3. Chrome 139 and
+  later need Android 10
+  ([Chromium announcement, June 2025](https://groups.google.com/a/chromium.org/g/chromium-dev/c/vEZz0721rUY)), so
+  the X3 cannot run a WebView newer than 138.
+- Prefer a version's 32-bit-only build. Our devices run only 32-bit code (see Platforms), so the 64-bit half of a
+  combined build is never used and only adds size: the 32-bit-only builds of 152 and 159 are 96 and 99 MB, the
+  combined builds of 138, 152 and 155 are 222 to 265 MB. When a version has no 32-bit-only build for Android 11 or
+  lower (155, see "Tested, not hosted"), use its combined build.
+- The last digit of the build code (the APK's `versionCode`) tells which code the build contains: 0 is 32-bit
+  only, 1 to 3 contain 64-bit and 32-bit code, and 4 is 64-bit only, which does not run on our devices (Chromium's
+  `build/util/android_chrome_version.py`). APKMirror lists each build's architecture and minimum Android version on
+  the version's page.
+- Use a build of the regular WebView app (`com.google.android.webview`). The WebView Beta app
+  (`com.google.android.webview.beta`) installs beside it and is used only when chosen in Developer options.
+  APKMirror publishes some beta versions under the regular app, such as 160.0.8195.6, and those install like any
+  other build.
+
 ## Hosted builds
 
-| Version | Build code | Code | Min Android | Channels | Behaviour on our players (as of 2026-11-25) |
-| ------- | ---------- | ---- | ----------- | -------- | ------------------------------------------- |
+| Version | Build code | Code | Min Android | Channels | Behavior on our players |
+| ------- | ---------- | ---- | ----------- | -------- | ----------------------- |
+| 159.0.8154.33 | 815403310 | 32-bit | 10 | `x4-159-x` | X4 only. Ten X4 test devices on it since 2026-12-10 13:02 PST, and Kevin's X4 (device 6125); stall results to come in DTS-503. |
 | 150.0.7871.181 | 787118103 | 64 + 32-bit | 10 | `superalpha-x4` | X4 only (does not install on X3). One X4 stalled about 24 h after boot. Three X4 test devices on it since 2026-11-25 15:04 PST. |
 | 138.0.7204.181 | 720418100 | 32-bit | 8 | `alpha`, `superalpha` | X4: video stalls (5 of 6 X4s stalled in logs to 2026-11-23). |
 | 138.0.7204.45 | 720404510 | 32-bit | 8 | `stable`, `None` | X4: video stalls (27% of 3,253 active X4s stalled in logs to 2026-11-23). X3s on the same stations: 0 of 25 stalling. |
@@ -40,7 +60,6 @@ Downloaded from APKMirror on 2026-11-25. Each installed with `adb install -r -d`
 
 | Version | Build code | Code | Min Android | Size (bytes) | MD5 |
 | ------- | ---------- | ---- | ----------- | ------------ | --- |
-| 159.0.8154.33 | 815403310 | 32-bit | 10 | 98,923,612 | `de7108c3abfaafd4fd71c19a0972ce59` |
 | 155.0.8059.46 | 805904603 | 64 + 32-bit | 10 | 259,974,001 | `24b56dd0af321c2311d90c3d10f4cc8b` |
 | 152.0.7977.88 | 797708800 | 32-bit | 10 | 96,010,687 | `2b2bd1aaa4797054731caef7bc575082` |
 | 152.0.7977.88 | 797708803 | 64 + 32-bit | 10 | 265,306,941 | `3164828b2a478db4b0df9e24bcc63c8d` |
@@ -50,9 +69,11 @@ Downloaded from APKMirror on 2026-11-25. Each installed with `adb install -r -d`
 
 ## Adding a build
 
-1. Upload the APK to the `android-system-webview-apk` S3 bucket (us-west-2).
-2. Add a channel file here with `revision` (the version name), `apk_file` (the S3 URL) and `hash` (the APK's MD5,
-   which the launcher checks after downloading).
+1. Download the build from APKMirror, chosen as in "Choosing a build", and upload the APK to the root of the
+   `android-system-webview-apk` S3 bucket (us-west-2), keeping APKMirror's file name.
+2. Add a channel file here with `revision` (the version name), `apk_file` (the APK's https URL, such as
+   `https://android-system-webview-apk.s3.us-west-2.amazonaws.com/com.google.android.webview_150.0.7871.181-787118103_minAPI29_arm64-v8a_armeabi-v7a.apk`)
+   and `hash` (the APK's MD5, which the launcher checks after downloading).
 3. Set the device's `WebviewChannel` to the file's name without `.json`. The tracking device page offers only
    Stable, Alpha and Canva, so other channels are set in the database.
 4. The launcher reads the channel at check-in but installs a new WebView only when the launcher starts, so reboot
