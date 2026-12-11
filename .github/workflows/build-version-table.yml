@@ -1,0 +1,52 @@
+name: Build version table
+
+on:
+  push:
+    branches: ["feature/automation"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-table:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v3
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Build TABLE.md
+        run: |
+          python3 lib/version_table.py > TABLE.md
+
+      - name: Check if TABLE.md changed
+        id: change_check
+        run: |
+          [[ $(git diff -- TABLE.md) ]] && echo 'table_changed=true' >> $GITHUB_OUTPUT || echo 'table_changed=false' >> $GITHUB_OUTPUT
+
+      - if: steps.change_check.outputs.table_changed == 'true'
+        uses: EndBug/add-and-commit@v10
+        with:
+          add: "TABLE.md"
+          dry_run: true
+          message: "Build TABLE.md"
+          # The way the action should handle pathspec errors from the add and remove commands. Three options are available:
+          # - ignore -> errors will be logged but the step won't fail
+          # - exitImmediately -> the action will stop right away, and the step will fail
+          # - exitAtEnd -> the action will go on, every pathspec error will be logged at the end, the step will fail.
+          # Default: ignore
+          pathspec_error_handling: exitImmediately
+
+          # Max times to try pushing. If pull is set, the action re-pulls between failed attempts.
+          # Default: 1
+          push_attempts: 3
+
+          new_branch: automation-result
