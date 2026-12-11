@@ -21,21 +21,21 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f lib/requirements.txt ]; then pip install -r lib/requirements.txt; fi
 
       - name: Build TABLE.md
         run: |
-          python3 lib/version_table.py > TABLE.md
+          python3 lib/version_table.py > docs/TABLE.md
 
       - name: Check if TABLE.md changed
         id: change_check
         run: |
-          [[ $(git diff -- TABLE.md) ]] && echo 'table_changed=true' >> $GITHUB_OUTPUT || echo 'table_changed=false' >> $GITHUB_OUTPUT
+          [[ $(git diff -- docs/TABLE.md) ]] && echo 'table_changed=true' >> $GITHUB_OUTPUT || echo 'table_changed=false' >> $GITHUB_OUTPUT
 
       - if: steps.change_check.outputs.table_changed == 'true'
         uses: EndBug/add-and-commit@v10
         with:
-          add: "TABLE.md"
+          add: "docs/TABLE.md"
           dry_run: false
           message: "Build TABLE.md"
           # The way the action should handle pathspec errors from the add and remove commands. Three options are available:
