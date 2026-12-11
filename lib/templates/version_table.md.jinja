@@ -1,0 +1,7 @@
+# Version files
+
+| File name | Channel name | Version | Hash | Size | URL |
+|--|--|--|--|--|--|
+{% for version_file in version_files -%}
+| {{ version_file['filename'] }} | {{ 'stable' if version_file['channel'] == 'None' else version_file['channel'] }} | {{ version_file['revision'] }} | {{ version_file['hash'] }} | {{ ('size' in version_file and ( version_file['size'] | filesizeformat(true) ) or 'N/A') }} | {{ version_file['apk_file']}} |
+{% endfor %}
