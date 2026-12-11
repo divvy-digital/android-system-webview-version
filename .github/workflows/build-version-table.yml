@@ -2,7 +2,7 @@ name: Build version table
 
 on:
   push:
-    branches: ["feature/automation"]
+    branches: ["master"]
 
 permissions:
   contents: write
@@ -51,5 +51,3 @@ jobs:
           # Max times to try pushing. If pull is set, the action re-pulls between failed attempts.
           # Default: 1
           push_attempts: 3
-
-          # new_branch: automation-result
