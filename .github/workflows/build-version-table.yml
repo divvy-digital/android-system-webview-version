@@ -36,7 +36,7 @@ jobs:
         uses: EndBug/add-and-commit@v10
         with:
           add: "TABLE.md"
-          dry_run: true
+          dry_run: false
           message: "Build TABLE.md"
           # The way the action should handle pathspec errors from the add and remove commands. Three options are available:
           # - ignore -> errors will be logged but the step won't fail
