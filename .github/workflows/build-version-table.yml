@@ -13,8 +13,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: feature/automation
       - name: Set up Python 3.12
         uses: actions/setup-python@v7
         with:
@@ -35,7 +33,7 @@ jobs:
           [[ $(git diff -- docs/TABLE.md) ]] && echo 'table_changed=true' >> $GITHUB_OUTPUT || echo 'table_changed=false' >> $GITHUB_OUTPUT
 
       - if: steps.change_check.outputs.table_changed == 'true'
-        uses: EndBug/add-and-commit@v10
+        uses: EndBug/add-and-commit@v11
         with:
           add: "docs/TABLE.md"
           dry_run: false
@@ -48,9 +46,10 @@ jobs:
           pathspec_error_handling: exitImmediately
 
           fetch: true
+          pull: true
 
           # Max times to try pushing. If pull is set, the action re-pulls between failed attempts.
           # Default: 1
           push_attempts: 3
 
-          new_branch: automation-result
+          # new_branch: automation-result
