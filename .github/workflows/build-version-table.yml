@@ -51,4 +51,4 @@ jobs:
           # Default: 1
           push_attempts: 3
 
-          new_branch: automation-result
+          # new_branch: automation-result
