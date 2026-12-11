@@ -45,6 +45,8 @@ jobs:
           # Default: ignore
           pathspec_error_handling: exitImmediately
 
+          pull: true
+
           # Max times to try pushing. If pull is set, the action re-pulls between failed attempts.
           # Default: 1
           push_attempts: 3
