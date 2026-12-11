@@ -48,9 +48,10 @@ jobs:
           pathspec_error_handling: exitImmediately
 
           pull: true
+          fetch: true
 
           # Max times to try pushing. If pull is set, the action re-pulls between failed attempts.
           # Default: 1
           push_attempts: 3
 
-          # new_branch: automation-result
+          new_branch: automation-result
