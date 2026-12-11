@@ -14,4 +14,4 @@ For testing, such as to test the WebView upgrade process on a device that has al
 
 ## Channels
 
-See [TABLE.md](./TABLE.md) for a listing of versions and the WebviewChannel value they correspond to.
+See [TABLE.md](./docs/TABLE.md) for a listing of versions and the WebviewChannel value they correspond to.
